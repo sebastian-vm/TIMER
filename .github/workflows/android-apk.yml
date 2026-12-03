@@ -1,0 +1,52 @@
+# Genera un APK de prueba en GitHub (sin cuenta de Expo) y lo deja para descargar
+# en la pestaña "Actions" del repositorio → ejecución → "Artifacts".
+name: APK de prueba (Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'desarrollo/**']
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+      - run: npx jest --ci
+
+  apk:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Generar proyecto Android (Continuous Native Generation)
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timer-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 14

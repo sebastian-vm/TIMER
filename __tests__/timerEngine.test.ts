@@ -1,3 +1,4 @@
+import { progressOf } from '@/domain/progress';
 import {
   advance, buildPhases, initialState, pause, snapshot, start, stop, totalDurationMs, upcomingTransitions,
   type TimerConfig,
@@ -95,5 +96,20 @@ describe('ejecución', () => {
     const t = upcomingTransitions(phases, s, 0);
     expect(t[0]).toEqual({ at: 5_000, nextIndex: 1 });
     expect(t[t.length - 1]).toEqual({ at: 285_000, nextIndex: phases.length });
+  });
+});
+
+
+describe('progressOf', () => {
+  const phases = buildPhases(cfg);
+  it('cuenta series y trabajo hechos', () => {
+    const s = start(phases, initialState(phases), 0);
+    // 5 + 30 + 10 + 12 => segunda serie de trabajo, 12 s hechos
+    const p = progressOf(phases, snapshot(phases, s, 57_000), cfg.setsPerRound);
+    expect(p).toEqual({ setsDone: 1, roundsDone: 0, workTotalSec: 42 });
+  });
+  it('al terminar cuenta todo', () => {
+    const s = start(phases, initialState(phases), 0);
+    expect(progressOf(phases, snapshot(phases, s, 300_000), cfg.setsPerRound)).toEqual({ setsDone: 6, roundsDone: 2, workTotalSec: 180 });
   });
 });

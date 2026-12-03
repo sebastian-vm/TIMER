@@ -14,6 +14,7 @@ async function configure(): Promise<boolean> {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL, {
         name: 'Cambios de fase',
+        // eslint-disable-next-line import/namespace -- exportado vía `export *` desde los tipos
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 300, 150, 300],
         sound: 'default',

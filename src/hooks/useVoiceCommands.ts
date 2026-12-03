@@ -19,8 +19,10 @@ export function useVoiceCommands(enabled: boolean, onCommand: (cmd: VoiceCommand
   const failures = useRef(0);
   const restartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  onCommandRef.current = onCommand;
-  enabledRef.current = enabled;
+  useEffect(() => {
+    onCommandRef.current = onCommand;
+    enabledRef.current = enabled;
+  });
 
   const startRecognition = useCallback(() => {
     if (!enabledRef.current) return;
@@ -94,6 +96,7 @@ export function useVoiceCommands(enabled: boolean, onCommand: (cmd: VoiceCommand
 
   useEffect(() => {
     let cancelled = false;
+    enabledRef.current = enabled;
     if (!enabled) {
       if (restartTimer.current) clearTimeout(restartTimer.current);
       try {
@@ -101,7 +104,6 @@ export function useVoiceCommands(enabled: boolean, onCommand: (cmd: VoiceCommand
       } catch {
         /* no estaba escuchando */
       }
-      setStatus('off');
       return;
     }
     (async () => {
@@ -133,7 +135,7 @@ export function useVoiceCommands(enabled: boolean, onCommand: (cmd: VoiceCommand
     };
   }, [enabled, startRecognition]);
 
-  return { status, lastHeard };
+  return { status: enabled ? status : ('off' as VoiceStatus), lastHeard };
 }
 
 export const voiceStatusText: Record<VoiceStatus, string> = {

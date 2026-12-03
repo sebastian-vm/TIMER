@@ -1,8 +1,9 @@
 // Adaptador de pruebas: implementa la interfaz Db con el SQLite integrado de Node (node:sqlite).
 // Permite probar las consultas SQL reales de la app sin un teléfono.
+import type { Db, SqlParam } from '@/data/types';
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite');
-import type { Db, SqlParam } from '@/data/types';
 
 export function createNodeDb(): Db & { close(): void } {
   const db = new DatabaseSync(':memory:');
