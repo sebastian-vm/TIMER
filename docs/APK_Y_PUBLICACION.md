@@ -6,10 +6,9 @@ Hay tres caminos. El primero no necesita instalar nada.
 
 Cada vez que se sube código a `main` o a una rama `desarrollo/...`, GitHub Actions corre las pruebas y compila un APK.
 
-1. Abre el repositorio en GitHub → pestaña **Actions** → "APK de prueba (Android)".
-2. Entra a la última ejecución en verde y descarga **timer-apk** en la sección "Artifacts".
-3. Descomprime el .zip y pasa el `.apk` al teléfono (cable, Drive o WhatsApp).
-4. Ábrelo en el teléfono y acepta "Instalar apps de origen desconocido" si lo pide.
+**Desde el celular:** abre `https://github.com/sebastian-vm/TIMER/releases/tag/apk-prueba` y toca **TIMER.apk**. Ábrelo y acepta "Instalar apps de origen desconocido" si lo pide. Siempre tiene el APK de la última compilación.
+
+**Desde el computador:** pestaña **Actions** → "APK de prueba (Android)" → última ejecución en verde → descarga **timer-apk** en "Artifacts" (viene en .zip).
 
 También puedes lanzarlo a mano con el botón **Run workflow**.
 

@@ -28,6 +28,8 @@ jobs:
   apk:
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,3 +52,12 @@ jobs:
           name: timer-apk
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 14
+      - name: Publicar APK como descarga directa (Releases → "APK de prueba")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk TIMER.apk
+          gh release delete apk-prueba --yes --cleanup-tag || true
+          gh release create apk-prueba TIMER.apk --prerelease --target "${{ github.sha }}" \
+            --title "APK de prueba" \
+            --notes "APK de prueba de la rama ${{ github.ref_name }} (commit ${{ github.sha }}). Descárgalo desde el celular e instálalo. Firmado con clave de prueba: no sirve para Google Play."
