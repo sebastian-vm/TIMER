@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TIMER</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/TIMER/favicon.ico"/>
+    <meta name="theme-color" content="#0B0F1A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TIMER" />
+    <link rel="manifest" href="/TIMER/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/TIMER/icon-180.png" />
+    <style>html, body { background: #0B0F1A; }</style>
+    <script>
+      (function () {
+        var scripts = ["/TIMER/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js","/TIMER/_expo/static/js/web/__common-f046f3f09b568cee875a1feb59b9f7c8.js","/TIMER/_expo/static/js/web/index-6e5c918d062983d08779361c960a1486.js"];
+        function loadApp() {
+          scripts.forEach(function (src) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = false;
+            document.body.appendChild(s);
+          });
+        }
+        function start() {
+          if (window.crossOriginIsolated) {
+            sessionStorage.removeItem('timer-coi-reload');
+            return loadApp();
+          }
+          if (!('serviceWorker' in navigator)) return loadApp();
+          navigator.serviceWorker.register('/TIMER/sw.js', { scope: '/TIMER/' }).then(function () {
+            if (sessionStorage.getItem('timer-coi-reload')) {
+              sessionStorage.removeItem('timer-coi-reload');
+              return loadApp();
+            }
+            sessionStorage.setItem('timer-coi-reload', '1');
+            if (navigator.serviceWorker.controller) return location.reload();
+            navigator.serviceWorker.addEventListener('controllerchange', function () { location.reload(); });
+          }).catch(loadApp);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+      })();
+    </script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  
+</body>
+</html>
