@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { phaseLabels, type Phase } from '@/domain/timerEngine';
+import { phaseTitle, type Phase } from '@/domain/timerEngine';
 
 const CHANNEL = 'timer-phases';
 let configured = false;
@@ -39,8 +39,8 @@ export async function schedulePhaseAlerts(phases: Phase[], transitions: { at: nu
     await Notifications.cancelAllScheduledNotificationsAsync();
     for (const t of transitions.slice(0, 60)) {
       const next = phases[t.nextIndex];
-      const title = next ? phaseLabels[next.kind] : '¡Rutina terminada!';
-      const body = next ? `Ronda ${next.round} · Serie ${next.set}` : 'Buen trabajo.';
+      const title = next ? phaseTitle(next) : '¡Rutina terminada!';
+      const body = next ? `Ronda ${next.round} · Ejercicio ${next.set}` : 'Buen trabajo.';
       await Notifications.scheduleNotificationAsync({
         content: { title, body, sound: 'default' },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(t.at), channelId: CHANNEL },

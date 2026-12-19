@@ -3,7 +3,7 @@
     "name": "TIMER",
     "slug": "timer-gym",
     "scheme": "timer",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.timergym.app",
       "infoPlist": {
-        "UIBackgroundModes": ["audio"]
+        "UIBackgroundModes": ["audio"],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

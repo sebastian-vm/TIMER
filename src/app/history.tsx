@@ -116,7 +116,7 @@ export default function HistoryScreen() {
                   {formatDate(s.startedAt)} · {s.status === 'completed' ? 'Completado' : 'Detenido'}
                 </Text>
                 <Text style={{ color: c.textMuted, fontSize: 13 }}>
-                  {s.roundsDone} rondas · {s.setsDone} series · {formatDurationHuman(s.workTotalSec)} de trabajo
+                  {s.roundsDone} rondas · {s.setsDone} ejercicios · {formatDurationHuman(s.workTotalSec)} de trabajo
                 </Text>
               </View>
               <IconButton label="Eliminar entrenamiento" size={40} onPress={() => setToDelete(s)}>

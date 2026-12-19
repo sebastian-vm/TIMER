@@ -10,8 +10,8 @@ describe('validaciones', () => {
     if (!r.success) {
       const e = toFieldErrors(r.error);
       expect(e.rounds).toBe('Rondas: mínimo 1.');
-      expect(e.workSec).toBe('Trabajo: mínimo 5.');
-      expect(e.restSetSec).toBe('Descanso entre series: máximo 1800.');
+      expect(e.workSec).toBe('Tiempo ejercicio: mínimo 5.');
+      expect(e.restSetSec).toBe('Descanso entre ejercicios: máximo 1800.');
     }
   });
   it('rechaza decimales', () => {

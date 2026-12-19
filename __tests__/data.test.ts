@@ -66,7 +66,7 @@ describe('perfiles (CRUD)', () => {
     const { db } = await setup();
     await expect(
       db.runAsync(
-        "INSERT INTO profiles VALUES ('x','Mal',0,1,30,0,0,0,NULL,0,'2026-01-01','2026-01-01')", []),
+        "INSERT INTO profiles VALUES ('x','Mal',0,1,30,0,0,0,NULL,0,'2026-01-01','2026-01-01','[]')", []),
     ).rejects.toThrow(/CHECK/);
   });
 

@@ -13,6 +13,14 @@ export interface TimerConfig {
   restSetSec: number;
   restRoundSec: number;
   prepareSec: number;
+  /** Nombres de los ejercicios, en orden. Si hay menos que ejercicios por ronda, se repiten. */
+  exercises?: string[];
+}
+
+/** Nombre del ejercicio número `set` (1..n) según la lista, o null si no hay lista. */
+export function exerciseNameFor(exercises: string[] | undefined, set: number): string | null {
+  if (!exercises || exercises.length === 0) return null;
+  return exercises[(set - 1) % exercises.length] ?? null;
 }
 
 export interface Phase {
@@ -20,8 +28,10 @@ export interface Phase {
   durationMs: number;
   /** Ronda (1..rounds) a la que pertenece la fase. */
   round: number;
-  /** Serie (1..setsPerRound) a la que pertenece la fase. */
+  /** Ejercicio (1..setsPerRound) al que pertenece la fase. */
   set: number;
+  /** Nombre del ejercicio (solo fases de trabajo con lista de ejercicios). */
+  exercise?: string;
 }
 
 export type RunStatus = 'idle' | 'running' | 'paused' | 'finished';
@@ -53,7 +63,8 @@ export function buildPhases(c: TimerConfig): Phase[] {
   }
   for (let r = 1; r <= c.rounds; r++) {
     for (let s = 1; s <= c.setsPerRound; s++) {
-      phases.push({ kind: 'work', durationMs: c.workSec * 1000, round: r, set: s });
+      const exercise = exerciseNameFor(c.exercises, s);
+      phases.push({ kind: 'work', durationMs: c.workSec * 1000, round: r, set: s, ...(exercise ? { exercise } : {}) });
       const lastSet = s === c.setsPerRound;
       const lastRound = r === c.rounds;
       if (!lastSet) {
@@ -148,9 +159,20 @@ export function upcomingTransitions(phases: Phase[], s: RunState, now: number): 
   return out;
 }
 
+/** Próxima fase de ejercicio después de `index` (para mostrar "Sigue: …" en los descansos). */
+export function nextWorkPhase(phases: Phase[], index: number): Phase | null {
+  for (let i = index + 1; i < phases.length; i++) if (phases[i].kind === 'work') return phases[i];
+  return null;
+}
+
+/** Texto de la fase: el nombre del ejercicio si lo tiene, o la etiqueta genérica. */
+export function phaseTitle(p: Phase): string {
+  return p.exercise ?? phaseLabels[p.kind];
+}
+
 export const phaseLabels: Record<PhaseKind, string> = {
   prepare: 'Prepárate',
-  work: 'Trabajo',
+  work: 'Ejercicio',
   rest: 'Descanso',
   roundRest: 'Descanso largo',
 };

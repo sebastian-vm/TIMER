@@ -7,7 +7,7 @@ import { ArrowLeft, Mic, MicOff, Pause, Play, RotateCcw, Square } from 'lucide-r
 import { useApp } from '@/store/appStore';
 import { useTheme } from '@/theme/useTheme';
 import { radius, spacing } from '@/theme/colors';
-import { phaseLabels } from '@/domain/timerEngine';
+import { phaseTitle } from '@/domain/timerEngine';
 import { formatClock, formatDurationHuman } from '@/domain/format';
 import type { VoiceCommand } from '@/domain/voiceCommands';
 import { useTimerRunner, type RunResult } from '@/hooks/useTimerRunner';
@@ -94,10 +94,20 @@ function Runner({ run }: { run: ActiveRun }) {
   const fg = c.onPhase;
   const landscape = width > height;
   // El reloj ocupa ~3 veces su tamaño de letra a lo ancho ("00:00"); se ajusta para que nunca se corte.
-  const clockWidth = landscape ? width * 0.5 : width - spacing.md * 2;
-  const clockSize = Math.min(landscape ? height * 0.42 : width * 0.3, clockWidth / 3.1, 240);
+  // En horizontal el reloj va centrado y usa casi todo el alto libre (barra arriba y controles abajo).
+  const landscapeFreeH = height - insets.top - insets.bottom - LANDSCAPE_TOP_H - LANDSCAPE_BOTTOM_H - 40;
+  const landscapeFreeW = width - insets.left - insets.right - spacing.md * 2;
+  const clockSize = landscape
+    ? Math.max(60, Math.min(landscapeFreeH / 0.98, landscapeFreeW / 3.1))
+    : Math.min(width * 0.3, (width - spacing.md * 2) / 3.1, 240);
   const progress = snap.totalMs ? snap.elapsedTotalMs / snap.totalMs : 0;
   const next = phases[snap.phaseIndex + 1];
+  const phaseText = snap.status === 'paused' ? 'EN PAUSA' : snap.phase ? phaseTitle(snap.phase).toUpperCase() : '';
+  const countersText = snap.phase
+    ? `Ronda ${snap.phase.round}/${run.config.rounds} · Ejercicio ${snap.phase.set}/${run.config.setsPerRound}`
+    : '';
+  const nextText = `${next ? `Sigue: ${phaseTitle(next)} ${formatClock(next.durationMs / 1000)}` : 'Última fase'}  ·  Total restante ${formatClock((snap.totalMs - snap.elapsedTotalMs) / 1000)}`;
+  const clockLabel = `${snap.status === 'running' ? 'Pausar' : 'Reanudar'}. Quedan ${snap.remainingSec} segundos de ${snap.phase ? phaseTitle(snap.phase) : ''}`;
 
   if (finished && result) {
     return (
@@ -108,8 +118,8 @@ function Runner({ run }: { run: ActiveRun }) {
           <Text style={{ color: fg, fontSize: 18, fontWeight: '700' }}>{run.profileName}</Text>
           <View style={[styles.stats, { borderColor: fg }]}>
             <Stat label="Rondas" value={`${result.roundsDone}/${run.config.rounds}`} color={fg} />
-            <Stat label="Series" value={`${result.setsDone}/${run.config.rounds * run.config.setsPerRound}`} color={fg} />
-            <Stat label="Trabajo" value={formatDurationHuman(result.workTotalSec)} color={fg} />
+            <Stat label="Ejercicios" value={`${result.setsDone}/${run.config.rounds * run.config.setsPerRound}`} color={fg} />
+            <Stat label="Tiempo" value={formatDurationHuman(result.workTotalSec)} color={fg} />
           </View>
           <Pressable accessibilityRole="button" onPress={() => { setResult(null); play(); }}
             style={[styles.bigBtn, { backgroundColor: fg }]}>
@@ -124,51 +134,122 @@ function Runner({ run }: { run: ActiveRun }) {
     );
   }
 
+  const confirmDialog = (
+    <ConfirmDialog
+      visible={confirmStop}
+      title="¿Terminar la rutina?"
+      message="El progreso hasta ahora se guardará en tu historial."
+      confirmLabel="Terminar"
+      cancelLabel="Seguir entrenando"
+      danger
+      onCancel={() => setConfirmStop(false)}
+      onConfirm={() => {
+        setConfirmStop(false);
+        stop();
+      }}
+    />
+  );
+
+  const voiceToggle = (
+    <IconButton
+      testID="toggle-voice"
+      label={settings.voiceCommands ? 'Apagar comandos de voz' : 'Activar comandos de voz'}
+      onPress={() => void updateSettings({ voiceCommands: !settings.voiceCommands })}
+    >
+      {settings.voiceCommands ? <Mic color={fg} size={26} /> : <MicOff color={fg} size={26} />}
+    </IconButton>
+  );
+
+  if (landscape) {
+    // Horizontal: el tiempo manda. Va centrado y lo más grande posible; lo demás queda en los bordes.
+    return (
+      <View style={[styles.full, {
+        backgroundColor: bg,
+        paddingTop: insets.top + spacing.xs,
+        paddingBottom: insets.bottom + spacing.sm,
+        paddingLeft: insets.left + spacing.md,
+        paddingRight: insets.right + spacing.md,
+      }]}>
+        <StatusBar style="dark" hidden />
+        <View style={[styles.topBar, { height: LANDSCAPE_TOP_H }]}>
+          <IconButton label="Salir" onPress={exit}><ArrowLeft color={fg} size={28} /></IconButton>
+          <Text testID="phase-text" adjustsFontSizeToFit numberOfLines={1}
+            style={[styles.phase, styles.phaseLandscape, { color: fg }]}>
+            {phaseText}
+          </Text>
+          {voiceToggle}
+        </View>
+
+        <Pressable testID="clock" accessibilityRole="button" accessibilityLabel={clockLabel} onPress={toggle}
+          style={styles.clockLandscape}>
+          <Text testID="clock-text" adjustsFontSizeToFit numberOfLines={1}
+            style={[styles.clock, { color: fg, fontSize: clockSize, lineHeight: clockSize * 1.02 }]}>
+            {formatClock(snap.remainingSec)}
+          </Text>
+        </Pressable>
+
+        <View style={[styles.progressTrack, styles.progressThin, { borderColor: fg }]}>
+          <View style={[styles.progressFill, { backgroundColor: fg, width: `${Math.min(100, progress * 100)}%` }]} />
+        </View>
+        <View style={[styles.bottomLandscape, { height: LANDSCAPE_BOTTOM_H }]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.counters, { color: fg }]} numberOfLines={1}>{countersText}</Text>
+            <Text style={{ color: fg, fontWeight: '700' }} numberOfLines={1}>{nextText}</Text>
+            {settings.voiceCommands ? (
+              <Text style={{ color: fg, fontWeight: '600', fontSize: 12 }} numberOfLines={1}>{voiceStatusText[voice.status]}</Text>
+            ) : null}
+          </View>
+          <Pressable testID="btn-stop" accessibilityRole="button" accessibilityLabel="Terminar rutina"
+            onPress={() => setConfirmStop(true)} style={[styles.roundBtnSmall, { borderColor: fg }]}>
+            <Square color={fg} size={22} fill={fg} />
+          </Pressable>
+          <Pressable testID="btn-toggle" accessibilityRole="button"
+            accessibilityLabel={snap.status === 'running' ? 'Pausar' : 'Reanudar'}
+            onPress={toggle} style={[styles.mainBtnSmall, { backgroundColor: fg }]}>
+            {snap.status === 'running'
+              ? <Pause color={bg} size={32} fill={bg} />
+              : <Play color={bg} size={32} fill={bg} />}
+          </Pressable>
+        </View>
+        {confirmDialog}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.full, { backgroundColor: bg, paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
       <StatusBar style="dark" />
       <View style={styles.topBar}>
         <IconButton label="Salir" onPress={exit}><ArrowLeft color={fg} size={28} /></IconButton>
         <Text style={[styles.profileName, { color: fg }]} numberOfLines={1}>{run.profileName}</Text>
-        <IconButton
-          testID="toggle-voice"
-          label={settings.voiceCommands ? 'Apagar comandos de voz' : 'Activar comandos de voz'}
-          onPress={() => void updateSettings({ voiceCommands: !settings.voiceCommands })}
-        >
-          {settings.voiceCommands ? <Mic color={fg} size={26} /> : <MicOff color={fg} size={26} />}
-        </IconButton>
+        {voiceToggle}
       </View>
 
-      <View style={[styles.body, landscape && styles.bodyLandscape]}>
+      <View style={styles.body}>
         <Pressable
           testID="clock"
           accessibilityRole="button"
-          accessibilityLabel={`${snap.status === 'running' ? 'Pausar' : 'Reanudar'}. Quedan ${snap.remainingSec} segundos de ${snap.phase ? phaseLabels[snap.phase.kind] : ''}`}
+          accessibilityLabel={clockLabel}
           onPress={toggle}
           style={styles.clockArea}
         >
-          <Text style={[styles.phase, { color: fg }]}>
-            {snap.status === 'paused' ? 'EN PAUSA' : snap.phase ? phaseLabels[snap.phase.kind].toUpperCase() : ''}
+          <Text testID="phase-text" adjustsFontSizeToFit numberOfLines={1} style={[styles.phase, { color: fg }]}>
+            {phaseText}
           </Text>
           <Text testID="clock-text" adjustsFontSizeToFit numberOfLines={1}
             style={[styles.clock, { color: fg, fontSize: clockSize, lineHeight: clockSize * 1.1 }]}>
             {formatClock(snap.remainingSec)}
           </Text>
           {snap.phase ? (
-            <Text style={[styles.counters, { color: fg }]}>
-              Ronda {snap.phase.round}/{run.config.rounds} · Serie {snap.phase.set}/{run.config.setsPerRound}
-            </Text>
+            <Text style={[styles.counters, { color: fg }]}>{countersText}</Text>
           ) : null}
         </Pressable>
 
-        <View style={[styles.controlsArea, landscape && { flex: 0.8 }]}>
+        <View style={styles.controlsArea}>
           <View style={[styles.progressTrack, { borderColor: fg }]}>
             <View style={[styles.progressFill, { backgroundColor: fg, width: `${Math.min(100, progress * 100)}%` }]} />
           </View>
-          <Text style={{ color: fg, fontWeight: '700', textAlign: 'center' }}>
-            {next ? `Sigue: ${phaseLabels[next.kind]} ${formatClock(next.durationMs / 1000)}` : 'Última fase'}
-            {'  ·  '}Total restante {formatClock((snap.totalMs - snap.elapsedTotalMs) / 1000)}
-          </Text>
+          <Text style={{ color: fg, fontWeight: '700', textAlign: 'center' }}>{nextText}</Text>
           <View style={styles.buttons}>
             <Pressable testID="btn-stop" accessibilityRole="button" accessibilityLabel="Terminar rutina"
               onPress={() => setConfirmStop(true)} style={[styles.roundBtn, { borderColor: fg }]}>
@@ -194,22 +275,13 @@ function Runner({ run }: { run: ActiveRun }) {
         </View>
       </View>
 
-      <ConfirmDialog
-        visible={confirmStop}
-        title="¿Terminar la rutina?"
-        message="El progreso hasta ahora se guardará en tu historial."
-        confirmLabel="Terminar"
-        cancelLabel="Seguir entrenando"
-        danger
-        onCancel={() => setConfirmStop(false)}
-        onConfirm={() => {
-          setConfirmStop(false);
-          stop();
-        }}
-      />
+      {confirmDialog}
     </View>
   );
 }
+
+const LANDSCAPE_TOP_H = 52;
+const LANDSCAPE_BOTTOM_H = 76;
 
 function Stat({ label, value, color }: { label: string; value: string; color: string }) {
   return (
@@ -226,9 +298,14 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   profileName: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800' },
   body: { flex: 1, justifyContent: 'space-between' },
-  bodyLandscape: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  phaseLandscape: { flex: 1, textAlign: 'center', fontSize: 34 },
+  clockLandscape: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  progressThin: { height: 10, borderRadius: 5 },
+  bottomLandscape: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
+  mainBtnSmall: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  roundBtnSmall: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   clockArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  phase: { fontSize: 30, fontWeight: '900', letterSpacing: 3 },
+  phase: { fontSize: 30, fontWeight: '900', letterSpacing: 3, textAlign: 'center', maxWidth: '100%' },
   clock: { fontWeight: '900', fontVariant: ['tabular-nums'], letterSpacing: -2 },
   counters: { fontSize: 20, fontWeight: '800' },
   controlsArea: { gap: spacing.md },

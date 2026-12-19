@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import {
-  buildPhases, initialState, pause as pauseState, phaseLabels, snapshot, start as startState,
+  buildPhases, initialState, nextWorkPhase, pause as pauseState, phaseLabels, phaseTitle, snapshot, start as startState,
   stop as stopState, upcomingTransitions, type RunState, type Snapshot,
 } from '@/domain/timerEngine';
 import { countdownToSpeak } from '@/domain/countdown';
@@ -60,10 +60,14 @@ export function useTimerRunner(run: ActiveRun, settings: AppSettings, onEnd: (r:
       return;
     }
     if (st.announcePhases && s.phase) {
-      const extra = s.phase.kind === 'work' ? `. Ronda ${s.phase.round}, serie ${s.phase.set}` : '';
-      say(phaseLabels[s.phase.kind] + extra);
+      if (s.phase.kind === 'work') {
+        say(`${phaseTitle(s.phase)}. Ronda ${s.phase.round}, ejercicio ${s.phase.set}`);
+      } else {
+        const next = nextWorkPhase(phases, s.phaseIndex);
+        say(phaseLabels[s.phase.kind] + (next?.exercise ? `. Sigue ${next.exercise}` : ''));
+      }
     }
-  }, []);
+  }, [phases]);
 
   const tick = useCallback(() => {
     const now = Date.now();
