@@ -6,7 +6,7 @@ name: App web (iPhone/iPad) en GitHub Pages
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'desarrollo/**']
+    branches: [main, 'desarrollo/**', 'claude/**']
 
 concurrency:
   group: web-pages
