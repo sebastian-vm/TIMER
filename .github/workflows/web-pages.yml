@@ -1,0 +1,41 @@
+# Publica la versión web de TIMER en GitHub Pages (rama gh-pages) para usarla en iPhone/iPad:
+# Safari → Compartir → "Agregar a pantalla de inicio".
+# Dirección: https://sebastian-vm.github.io/TIMER/
+name: App web (iPhone/iPad) en GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'desarrollo/**']
+
+concurrency:
+  group: web-pages
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx jest --ci
+      - name: Exportar la web
+        run: npx expo export -p web
+      - name: Preparar para GitHub Pages (instalable, sin internet)
+        run: node scripts/build-web-pages.mjs dist
+      - name: Publicar en la rama gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Web de ${{ github.ref_name }} (${{ github.sha }})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages

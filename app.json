@@ -59,6 +59,6 @@
         { "color": "#FF6D00" }
       ]
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": { "typedRoutes": false, "baseUrl": "/TIMER" }
   }
 }
