@@ -10,6 +10,8 @@ export const LIMITS = {
   countdownFromSec: { min: 0, max: 10 },
   name: { min: 1, max: 40 },
   tag: { min: 1, max: 20 },
+  exercise: { min: 1, max: 30 },
+  exercises: { min: 0, max: 99 },
 } as const;
 
 const int = (key: keyof typeof LIMITS, label: string) =>
@@ -19,13 +21,23 @@ const int = (key: keyof typeof LIMITS, label: string) =>
     .min(LIMITS[key].min, `${label}: mínimo ${LIMITS[key].min}.`)
     .max(LIMITS[key].max, `${label}: máximo ${LIMITS[key].max}.`);
 
+export const exerciseNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'El nombre del ejercicio no puede estar vacío.')
+  .max(LIMITS.exercise.max, `El nombre del ejercicio admite máximo ${LIMITS.exercise.max} caracteres.`);
+
 export const timerConfigSchema = z.object({
   rounds: int('rounds', 'Rondas'),
-  setsPerRound: int('setsPerRound', 'Series por ronda'),
-  workSec: int('workSec', 'Trabajo'),
-  restSetSec: int('restSetSec', 'Descanso entre series'),
+  setsPerRound: int('setsPerRound', 'Ejercicios por ronda'),
+  workSec: int('workSec', 'Tiempo ejercicio'),
+  restSetSec: int('restSetSec', 'Descanso entre ejercicios'),
   restRoundSec: int('restRoundSec', 'Descanso entre rondas'),
   prepareSec: int('prepareSec', 'Preparación'),
+  exercises: z
+    .array(exerciseNameSchema)
+    .max(LIMITS.exercises.max, `Máximo ${LIMITS.exercises.max} ejercicios.`)
+    .default([]),
 });
 
 export const profileNameSchema = z
@@ -67,4 +79,5 @@ export const DEFAULT_CONFIG = {
   restSetSec: 20,
   restRoundSec: 60,
   prepareSec: 10,
+  exercises: [] as string[],
 };

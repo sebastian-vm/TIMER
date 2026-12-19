@@ -14,13 +14,13 @@
 
 ## Secuencia de fases
 
-Preparación → (Trabajo → Descanso) × series → Descanso largo → … → última serie (sin descanso al final). Las fases de 0 segundos se omiten. Si el descanso largo es 0, entre rondas se usa el descanso corto.
+Preparación → (Ejercicio → Descanso) × ejercicios por ronda → Descanso largo → … → última serie (sin descanso al final). Las fases de 0 segundos se omiten. Si el descanso largo es 0, entre rondas se usa el descanso corto.
 
 ## Base de datos (SQLite, archivo `timer.db`)
 
 | Tabla | Contenido | Relaciones |
 | --- | --- | --- |
-| `profiles` | Rutinas guardadas: nombre único, rondas, series, tiempos, conteo propio, favorito, fechas | — |
+| `profiles` | Rutinas guardadas: nombre único, rondas, ejercicios por ronda, tiempos, lista de nombres de ejercicios (JSON, migración v2), conteo propio, favorito, fechas | — |
 | `tags` | Etiquetas (nombre único) | — |
 | `profile_tags` | Qué etiquetas tiene cada perfil | Muchos a muchos; se borra con el perfil |
 | `workout_sessions` | Historial: fecha, perfil, rondas/series hechas, trabajo total, completado o detenido | `profile_id` queda nulo si se borra el perfil; el nombre se copia para no perder el registro |

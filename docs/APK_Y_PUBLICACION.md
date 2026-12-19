@@ -60,3 +60,20 @@ cd android && ./gradlew assembleRelease
 - Sube `version` en `app.json` (por ejemplo 1.0.0 → 1.1.0). Con EAS, el número de compilación se incrementa solo.
 - Corre `npm test`, `npm run typecheck` y `npx eslint .`.
 - Haz la lista de [pruebas en el teléfono](PRUEBAS_EN_TELEFONO.md).
+
+## iPhone y iPad sin App Store (versión web en GitHub Pages)
+
+El workflow "App web (iPhone/iPad) en GitHub Pages" exporta la versión web y la publica en la rama `gh-pages`.
+
+- Dirección: `https://sebastian-vm.github.io/TIMER/`
+- La primera vez: en GitHub, **Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages` / `(root)`**.
+- En el iPhone: abre la dirección en **Safari** → botón Compartir → **Agregar a pantalla de inicio**. Abre a pantalla completa y funciona sin internet después de la primera vez.
+
+Diferencias con la app nativa en iPhone:
+
+- Los datos se guardan en el navegador de ese teléfono. Lo que guardes en Safari y en el icono de la pantalla de inicio puede quedar separado. Usa el respaldo para pasar datos.
+- La voz que cuenta y anuncia funciona después de tocar "Iniciar". Los comandos por voz ("Dale play", "Detente", "Stop") dependen de Safari y pueden no funcionar, sobre todo desde el icono de la pantalla de inicio.
+- No hay vibración ni avisos con la app en segundo plano. El tiempo sigue siendo exacto al volver.
+- La pantalla se mantiene encendida en iOS 16.4 o más nuevo.
+
+Detalle técnico: `scripts/build-web-pages.mjs` agrega el manifiesto, los iconos y `sw.js`. El service worker pone los encabezados COOP/COEP (GitHub Pages no deja configurarlos) que la base de datos web necesita, y guarda la app para usarla sin internet.

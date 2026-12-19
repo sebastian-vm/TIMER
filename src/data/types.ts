@@ -18,6 +18,7 @@ export interface Profile {
   restSetSec: number;
   restRoundSec: number;
   prepareSec: number;
+  exercises: string[];
   countdownFromSec: number | null;
   isFavorite: boolean;
   tags: string[];

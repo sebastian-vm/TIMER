@@ -11,6 +11,7 @@ interface ProfileRow {
   rest_set_sec: number;
   rest_round_sec: number;
   prepare_sec: number;
+  exercises: string | null;
   countdown_from_sec: number | null;
   is_favorite: number;
   created_at: string;
@@ -49,12 +50,23 @@ function fromRow(r: ProfileRow): Profile {
     restSetSec: r.rest_set_sec,
     restRoundSec: r.rest_round_sec,
     prepareSec: r.prepare_sec,
+    exercises: parseExercises(r.exercises),
     countdownFromSec: r.countdown_from_sec,
     isFavorite: r.is_favorite === 1,
     tags: r.tags ? r.tags.split('\u001f') : [],
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
+}
+
+export function parseExercises(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 function escapeLike(s: string) {
@@ -132,10 +144,10 @@ export function createProfilesRepo(db: Db) {
       await db.withTransactionAsync(async () => {
         await db.runAsync(
           `INSERT INTO profiles (id, name, rounds, sets_per_round, work_sec, rest_set_sec, rest_round_sec,
-             prepare_sec, countdown_from_sec, is_favorite, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             prepare_sec, exercises, countdown_from_sec, is_favorite, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [id, data.name, data.rounds, data.setsPerRound, data.workSec, data.restSetSec, data.restRoundSec,
-            data.prepareSec, data.countdownFromSec, data.isFavorite ? 1 : 0, now, now],
+            data.prepareSec, JSON.stringify(data.exercises), data.countdownFromSec, data.isFavorite ? 1 : 0, now, now],
         );
         await setTags(id, data.tags);
       });
@@ -152,10 +164,10 @@ export function createProfilesRepo(db: Db) {
       await db.withTransactionAsync(async () => {
         await db.runAsync(
           `UPDATE profiles SET name = ?, rounds = ?, sets_per_round = ?, work_sec = ?, rest_set_sec = ?,
-             rest_round_sec = ?, prepare_sec = ?, countdown_from_sec = ?, is_favorite = ?, updated_at = ?
+             rest_round_sec = ?, prepare_sec = ?, exercises = ?, countdown_from_sec = ?, is_favorite = ?, updated_at = ?
            WHERE id = ?`,
           [data.name, data.rounds, data.setsPerRound, data.workSec, data.restSetSec, data.restRoundSec,
-            data.prepareSec, data.countdownFromSec, data.isFavorite ? 1 : 0, new Date().toISOString(), id],
+            data.prepareSec, JSON.stringify(data.exercises), data.countdownFromSec, data.isFavorite ? 1 : 0, new Date().toISOString(), id],
         );
         await setTags(id, data.tags);
       });

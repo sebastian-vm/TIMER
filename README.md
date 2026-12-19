@@ -8,7 +8,7 @@ App móvil para llevar los tiempos de una rutina de gimnasio: rondas, series, tr
 
 | Módulo | Qué hace |
 | --- | --- |
-| M1 Configuración | Rondas (1–99), series por ronda (1–99), trabajo (5 s–60 min), descanso entre series y entre rondas (0–30 min), preparación (0–60 s). Calcula la duración total. |
+| M1 Configuración | Rondas (1–99), ejercicios por ronda (1–99), tiempo ejercicio (5 s–60 min), descanso entre ejercicios y entre rondas (0–30 min), preparación (0–60 s). Lista opcional de nombres de ejercicios (se muestran y se anuncian en voz; si son menos que los ejercicios por ronda, se repiten en orden). Calcula la duración total. |
 | M2 Pantalla activa | La pantalla no se apaga mientras el reloj corre o está en pausa. |
 | M3 Comandos de voz | "Dale play" inicia o reanuda, "Detente" pausa, "Stop" termina. Se activa en Ajustes o con el micrófono de la pantalla del reloj. |
 | M4 Perfiles | Crear, ver, editar, duplicar, marcar favorito, buscar, filtrar por etiqueta y eliminar (con confirmación). Historial de entrenamientos y respaldo en archivo. |

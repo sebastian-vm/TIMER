@@ -49,7 +49,7 @@ export function ProfilesPage({ active, onLoaded }: { active: boolean; onLoaded: 
   const use = (p: Profile, start: boolean) => {
     const config = {
       rounds: p.rounds, setsPerRound: p.setsPerRound, workSec: p.workSec, restSetSec: p.restSetSec,
-      restRoundSec: p.restRoundSec, prepareSec: p.prepareSec,
+      restRoundSec: p.restRoundSec, prepareSec: p.prepareSec, exercises: p.exercises,
     };
     const info = { id: p.id, name: p.name, countdownFromSec: p.countdownFromSec };
     loadProfile(info, config);
@@ -141,7 +141,7 @@ export function ProfilesPage({ active, onLoaded }: { active: boolean; onLoaded: 
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: c.text, fontSize: 17, fontWeight: '800' }} numberOfLines={1}>{p.name}</Text>
                     <Text style={{ color: c.textMuted, fontSize: 13 }}>
-                      {p.rounds} rondas × {p.setsPerRound} series · {formatClock(p.workSec)} / {formatClock(p.restSetSec)} · {formatDurationHuman(total)}
+                      {p.rounds} rondas × {p.setsPerRound} ejercicios · {formatClock(p.workSec)} / {formatClock(p.restSetSec)} · {formatDurationHuman(total)}
                     </Text>
                   </View>
                   <IconButton testID={`play-${p.name}`} label={`Iniciar ${p.name}`} color={c.accent} onPress={() => use(p, true)}>

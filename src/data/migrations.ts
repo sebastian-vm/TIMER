@@ -48,6 +48,10 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // v2: lista de nombres de ejercicios del perfil (JSON).
+  `
+  ALTER TABLE profiles ADD COLUMN exercises TEXT NOT NULL DEFAULT '[]';
+  `,
 ];
 
 export async function migrate(db: Db): Promise<number> {

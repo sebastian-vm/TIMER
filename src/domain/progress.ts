@@ -1,6 +1,6 @@
 import type { Phase, Snapshot } from './timerEngine';
 
-/** Cuenta rondas, series y segundos de trabajo completados hasta el momento. */
+/** Cuenta rondas, ejercicios y segundos de trabajo completados hasta el momento. */
 export function progressOf(phases: Phase[], snap: Snapshot, setsPerRound: number) {
   let setsDone = 0;
   let workMs = 0;

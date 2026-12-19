@@ -8,7 +8,7 @@ import { useTheme } from '@/theme/useTheme';
 import { spacing } from '@/theme/colors';
 import { DEFAULT_CONFIG, LIMITS, tagNameSchema, type FieldErrors } from '@/domain/validation';
 import { ValidationError } from '@/data/profilesRepo';
-import { DurationField, NumberField } from '@/components/fields';
+import { DurationField, ExerciseListField, NumberField } from '@/components/fields';
 import { Button, Card, Chip, ConfirmDialog, IconButton, Input, LoadingView, SectionTitle, SwitchRow } from '@/components/ui';
 
 interface Form {
@@ -19,6 +19,7 @@ interface Form {
   restSetSec: number;
   restRoundSec: number;
   prepareSec: number;
+  exercises: string[];
   useOwnCountdown: boolean;
   countdownFromSec: number;
   isFavorite: boolean;
@@ -40,7 +41,7 @@ export default function ProfileEditor() {
 
   const [form, setForm] = useState<Form | null>(() =>
     isNew
-      ? { name: '', ...(fromConfig ? config : DEFAULT_CONFIG), useOwnCountdown: false, countdownFromSec: defaultCountdown, isFavorite: false, tags: [] }
+      ? { name: '', ...(fromConfig ? config : DEFAULT_CONFIG), exercises: (fromConfig ? config.exercises : undefined) ?? [], useOwnCountdown: false, countdownFromSec: defaultCountdown, isFavorite: false, tags: [] }
       : null,
   );
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -59,7 +60,7 @@ export default function ProfileEditor() {
       }
       setForm({
         name: p.name, rounds: p.rounds, setsPerRound: p.setsPerRound, workSec: p.workSec, restSetSec: p.restSetSec,
-        restRoundSec: p.restRoundSec, prepareSec: p.prepareSec, useOwnCountdown: p.countdownFromSec !== null,
+        restRoundSec: p.restRoundSec, prepareSec: p.prepareSec, exercises: p.exercises, useOwnCountdown: p.countdownFromSec !== null,
         countdownFromSec: p.countdownFromSec ?? defaultCountdown, isFavorite: p.isFavorite, tags: p.tags,
       });
     }).catch(() => setNotFound(true));
@@ -106,7 +107,7 @@ export default function ProfileEditor() {
     setSaving(true);
     const input = {
       name: form.name, rounds: form.rounds, setsPerRound: form.setsPerRound, workSec: form.workSec,
-      restSetSec: form.restSetSec, restRoundSec: form.restRoundSec, prepareSec: form.prepareSec,
+      restSetSec: form.restSetSec, restRoundSec: form.restRoundSec, prepareSec: form.prepareSec, exercises: form.exercises,
       countdownFromSec: form.useOwnCountdown ? form.countdownFromSec : null, isFavorite: form.isFavorite, tags: form.tags,
     };
     try {
@@ -116,7 +117,7 @@ export default function ProfileEditor() {
       if (fromConfig || loaded?.id === p.id) {
         loadProfile({ id: p.id, name: p.name, countdownFromSec: p.countdownFromSec }, {
           rounds: p.rounds, setsPerRound: p.setsPerRound, workSec: p.workSec, restSetSec: p.restSetSec,
-          restRoundSec: p.restRoundSec, prepareSec: p.prepareSec,
+          restRoundSec: p.restRoundSec, prepareSec: p.prepareSec, exercises: p.exercises,
         });
       }
       showToast(isNew ? `Perfil "${p.name}" guardado.` : 'Cambios guardados.');
@@ -163,11 +164,19 @@ export default function ProfileEditor() {
         <Card>
           <SectionTitle>Estructura y tiempos</SectionTitle>
           <NumberField label="Rondas" value={form.rounds} onChange={set('rounds')} min={LIMITS.rounds.min} max={LIMITS.rounds.max} error={errors.rounds} />
-          <NumberField label="Series por ronda" value={form.setsPerRound} onChange={set('setsPerRound')} min={LIMITS.setsPerRound.min} max={LIMITS.setsPerRound.max} error={errors.setsPerRound} />
-          <DurationField label="Trabajo" valueSec={form.workSec} onChange={set('workSec')} min={LIMITS.workSec.min} max={LIMITS.workSec.max} error={errors.workSec} />
-          <DurationField label="Descanso entre series" valueSec={form.restSetSec} onChange={set('restSetSec')} min={LIMITS.restSetSec.min} max={LIMITS.restSetSec.max} error={errors.restSetSec} />
+          <NumberField label="Ejercicios por ronda" value={form.setsPerRound} onChange={set('setsPerRound')} min={LIMITS.setsPerRound.min} max={LIMITS.setsPerRound.max} error={errors.setsPerRound} />
+          <DurationField label="Tiempo ejercicio" valueSec={form.workSec} onChange={set('workSec')} min={LIMITS.workSec.min} max={LIMITS.workSec.max} error={errors.workSec} />
+          <DurationField label="Descanso entre ejercicios" valueSec={form.restSetSec} onChange={set('restSetSec')} min={LIMITS.restSetSec.min} max={LIMITS.restSetSec.max} error={errors.restSetSec} />
           <DurationField label="Descanso entre rondas" valueSec={form.restRoundSec} onChange={set('restRoundSec')} min={LIMITS.restRoundSec.min} max={LIMITS.restRoundSec.max} error={errors.restRoundSec} />
           <DurationField label="Preparación" valueSec={form.prepareSec} onChange={set('prepareSec')} min={LIMITS.prepareSec.min} max={LIMITS.prepareSec.max} error={errors.prepareSec} />
+        </Card>
+        <Card>
+          <SectionTitle>Lista de ejercicios</SectionTitle>
+          <ExerciseListField value={form.exercises} error={errors.exercises} perRound={form.setsPerRound}
+            onChange={(list) => {
+              setErrors((e) => ({ ...e, exercises: undefined }));
+              setForm((f) => (f ? { ...f, exercises: list, setsPerRound: Math.max(f.setsPerRound, list.length) } : f));
+            }} />
         </Card>
         <Card>
           <SectionTitle>Conteo en voz alta</SectionTitle>

@@ -9,7 +9,7 @@ import { buildPhases, totalDurationMs, type TimerConfig } from '@/domain/timerEn
 import { LIMITS, timerConfigSchema, toFieldErrors, type FieldErrors } from '@/domain/validation';
 import { formatDurationHuman } from '@/domain/format';
 import { Logo } from '@/components/Logo';
-import { DurationField, NumberField } from '@/components/fields';
+import { DurationField, ExerciseListField, NumberField } from '@/components/fields';
 import { Button, Card, Chip, SectionTitle } from '@/components/ui';
 
 export function TimerPage() {
@@ -25,6 +25,12 @@ export function TimerPage() {
   const set = (k: keyof TimerConfig) => (v: number) => {
     setErrors((e) => ({ ...e, [k]: undefined }));
     setConfig({ ...config, [k]: v });
+  };
+
+  const setExercises = (list: string[]) => {
+    setErrors((e) => ({ ...e, exercises: undefined }));
+    // Si la lista crece más que los ejercicios por ronda, se ajusta para que todos se usen.
+    setConfig({ ...config, exercises: list, setsPerRound: Math.max(config.setsPerRound, list.length) });
   };
 
   const summary = useMemo(() => {
@@ -71,28 +77,34 @@ export function TimerPage() {
           <SectionTitle>Estructura</SectionTitle>
           <NumberField testID="field-rounds" label="Rondas" value={config.rounds} onChange={set('rounds')}
             min={LIMITS.rounds.min} max={LIMITS.rounds.max} error={errors.rounds} />
-          <NumberField testID="field-sets" label="Series por ronda" value={config.setsPerRound} onChange={set('setsPerRound')}
+          <NumberField testID="field-sets" label="Ejercicios por ronda" value={config.setsPerRound} onChange={set('setsPerRound')}
             min={LIMITS.setsPerRound.min} max={LIMITS.setsPerRound.max} error={errors.setsPerRound} />
           <DurationField testID="field-prepare" label="Preparación" valueSec={config.prepareSec} onChange={set('prepareSec')}
             min={LIMITS.prepareSec.min} max={LIMITS.prepareSec.max} error={errors.prepareSec} />
         </Card>
         <Card style={[wide ? { flex: 1 } : { marginTop: spacing.md }]}>
           <SectionTitle>Tiempos</SectionTitle>
-          <DurationField testID="field-work" label="Trabajo" valueSec={config.workSec} onChange={set('workSec')}
+          <DurationField testID="field-work" label="Tiempo ejercicio" valueSec={config.workSec} onChange={set('workSec')}
             min={LIMITS.workSec.min} max={LIMITS.workSec.max} error={errors.workSec} />
-          <DurationField testID="field-rest" label="Descanso entre series" valueSec={config.restSetSec} onChange={set('restSetSec')}
+          <DurationField testID="field-rest" label="Descanso entre ejercicios" valueSec={config.restSetSec} onChange={set('restSetSec')}
             min={LIMITS.restSetSec.min} max={LIMITS.restSetSec.max} error={errors.restSetSec} />
           <DurationField testID="field-round-rest" label="Descanso entre rondas" valueSec={config.restRoundSec}
             onChange={set('restRoundSec')} min={LIMITS.restRoundSec.min} max={LIMITS.restRoundSec.max} error={errors.restRoundSec} />
         </Card>
       </View>
 
+      <Card>
+        <SectionTitle>Lista de ejercicios</SectionTitle>
+        <ExerciseListField testID="field-exercises" value={config.exercises ?? []} onChange={setExercises}
+          perRound={config.setsPerRound} error={errors.exercises} />
+      </Card>
+
       <View style={[styles.summary, { backgroundColor: c.surfaceAlt }]}>
         <Text style={{ color: c.textMuted, fontWeight: '600' }}>Duración total</Text>
         <Text testID="total-duration" style={{ color: c.text, fontSize: 24, fontWeight: '900' }}>
           {formatDurationHuman(summary.total)}
         </Text>
-        <Text style={{ color: c.textMuted }}>{summary.sets} series en total</Text>
+        <Text style={{ color: c.textMuted }}>{summary.sets} ejercicios en total</Text>
       </View>
 
       <Button testID="btn-start" big label="Iniciar" icon={<Play color={c.onAccent} size={24} fill={c.onAccent} />} onPress={onStart} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Minus, Plus } from 'lucide-react-native';
+import { ChevronUp, Minus, Plus, X } from 'lucide-react-native';
+import { LIMITS } from '@/domain/validation';
 import { useTheme } from '@/theme/useTheme';
 import { radius, spacing } from '@/theme/colors';
 import { formatClock } from '@/domain/format';
@@ -197,5 +198,95 @@ const styles = StyleSheet.create({
   step: { width: 44, height: 44, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   valueBox: { width: 64, height: 50, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   valueBoxWide: { width: 88 },
+  exRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, paddingLeft: spacing.sm, minHeight: 48 },
+  exNum: { width: 22, fontWeight: '800', textAlign: 'center' },
+  exName: { flex: 1, fontSize: 16, fontWeight: '700' },
+  exBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  exInput: { flex: 1, height: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: spacing.sm, fontSize: 16 },
   value: { fontSize: 22, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'], width: '100%', padding: 0 },
 });
+
+/** Lista editable de nombres de ejercicios (agregar, subir, quitar). */
+export function ExerciseListField({ value, onChange, perRound, error, testID }: {
+  value: string[];
+  onChange: (list: string[]) => void;
+  perRound: number;
+  error?: string;
+  testID?: string;
+}) {
+  const { c } = useTheme();
+  const [text, setText] = useState('');
+  const [localError, setLocalError] = useState<string | undefined>();
+
+  const add = () => {
+    const name = text.trim();
+    if (!name) {
+      setLocalError('Escribe el nombre del ejercicio.');
+      return;
+    }
+    if (name.length > LIMITS.exercise.max) {
+      setLocalError(`Máximo ${LIMITS.exercise.max} caracteres.`);
+      return;
+    }
+    if (value.length >= LIMITS.exercises.max) {
+      setLocalError(`Máximo ${LIMITS.exercises.max} ejercicios.`);
+      return;
+    }
+    onChange([...value, name]);
+    setText('');
+    setLocalError(undefined);
+  };
+
+  const move = (i: number) => {
+    if (i === 0) return;
+    const next = [...value];
+    [next[i - 1], next[i]] = [next[i], next[i - 1]];
+    onChange(next);
+  };
+
+  const hint = value.length === 0
+    ? 'Opcional. Pon nombres para ver y oír qué ejercicio toca.'
+    : value.length < perRound
+      ? `Hay ${perRound} ejercicios por ronda: los nombres se repiten en orden.`
+      : null;
+
+  return (
+    <View style={{ gap: spacing.sm }} testID={testID}>
+      {value.map((name, i) => (
+        <View key={`${i}-${name}`} style={[styles.exRow, { backgroundColor: c.surfaceAlt, borderColor: c.border }]}>
+          <Text style={[styles.exNum, { color: c.textMuted }]}>{i + 1}</Text>
+          <Text style={[styles.exName, { color: c.text }]} numberOfLines={1}>{name}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Subir ${name}`} disabled={i === 0}
+            onPress={() => move(i)} hitSlop={6} style={[styles.exBtn, { opacity: i === 0 ? 0.3 : 1 }]}>
+            <ChevronUp color={c.text} size={22} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${name}`}
+            onPress={() => onChange(value.filter((_, j) => j !== i))} hitSlop={6} style={styles.exBtn}>
+            <X color={c.danger} size={22} />
+          </Pressable>
+        </View>
+      ))}
+      <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+        <TextInput
+          testID={testID ? `${testID}-input` : undefined}
+          accessibilityLabel="Nuevo ejercicio"
+          placeholder="Ej. Sentadillas"
+          placeholderTextColor={c.textMuted}
+          value={text}
+          onChangeText={(t) => { setText(t); setLocalError(undefined); }}
+          onSubmitEditing={add}
+          returnKeyType="done"
+          submitBehavior="submit"
+          maxLength={LIMITS.exercise.max}
+          style={[styles.exInput, { color: c.text, backgroundColor: c.surfaceAlt, borderColor: localError ?? error ? c.danger : c.border }]}
+        />
+        <Pressable testID={testID ? `${testID}-add` : undefined} accessibilityRole="button" accessibilityLabel="Agregar ejercicio"
+          onPress={add} style={({ pressed }) => [styles.step, { backgroundColor: c.accent, borderColor: c.accent, opacity: pressed ? 0.7 : 1 }]}>
+          <Plus color={c.onAccent} size={22} strokeWidth={2.5} />
+        </Pressable>
+      </View>
+      {hint ? <Text style={{ color: c.textMuted }}>{hint}</Text> : null}
+      <FieldError message={localError ?? error} />
+    </View>
+  );
+}

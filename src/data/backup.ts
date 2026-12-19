@@ -104,9 +104,10 @@ export async function importBackup(db: Db, data: BackupFile, mode: 'merge' | 're
       }
       await db.runAsync(
         `INSERT INTO profiles (id, name, rounds, sets_per_round, work_sec, rest_set_sec, rest_round_sec,
-           prepare_sec, countdown_from_sec, is_favorite, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           prepare_sec, exercises, countdown_from_sec, is_favorite, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [p.id, p.name.trim(), p.rounds, p.setsPerRound, p.workSec, p.restSetSec, p.restRoundSec, p.prepareSec,
+          JSON.stringify(p.exercises),
           p.countdownFromSec, p.isFavorite ? 1 : 0, p.createdAt, p.updatedAt],
       );
       for (const t of p.tags) {
